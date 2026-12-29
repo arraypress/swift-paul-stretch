@@ -38,7 +38,8 @@ public enum AudioFileIO {
         let srcFormat = file.processingFormat
         let srcFrames = AVAudioFrameCount(file.length)
 
-        guard let srcBuf = AVAudioPCMBuffer(pcmFormat: srcFormat, frameCapacity: max(1, srcFrames)) else {
+        // Spare room: a read into a buffer of exactly the file's length can stop short of the end of 32-bit float mono files.
+        guard let srcBuf = AVAudioPCMBuffer(pcmFormat: srcFormat, frameCapacity: srcFrames + 4096) else {
             throw AudioFileIOError.cannotAllocateBuffer
         }
         try file.read(into: srcBuf)
